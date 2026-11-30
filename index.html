@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Unidades Profesional</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter para legibilidad óptima -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Variables dinámicas para los temas de color */
+        :root, [data-theme="esmeralda-oscuro"] {
+            --bg-app: #09090b;           /* zinc-950 */
+            --bg-surface: #111827;       /* gray-900 / slate profundo */
+            --bg-surface-alt: #1e293b;   /* slate-800 */
+            --border-color: #27272a;     /* zinc-800 */
+            --border-focus: #10b981;     /* emerald-500 */
+            --text-primary: #f8fafc;     /* slate-50 */
+            --text-secondary: #94a3b8;   /* slate-400 */
+            --text-muted: #64748b;       /* slate-500 */
+            --accent-primary: #10b981;   /* emerald-500 */
+            --accent-hover: #059669;     /* emerald-600 */
+            --accent-soft: rgba(16, 185, 129, 0.14);
+            --accent-text: #34d399;      /* emerald-400 */
+            --gold-accent: #fbbf24;      /* amber-400 */
+            --gold-soft: rgba(251, 191, 36, 0.14);
+            --result-bg-from: #020617;   /* slate-950 */
+            --result-bg-to: #0f172a;     /* slate-900 */
+            --result-border: rgba(16, 185, 129, 0.35);
+            --btn-text-on-accent: #052e16;
+        }
+
+        [data-theme="indigo-nocturno"] {
+            --bg-app: #070b14;
+            --bg-surface: #0f172a;
+            --bg-surface-alt: #1e293b;
+            --border-color: #1e293b;
+            --border-focus: #6366f1;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --accent-text: #818cf8;
+            --gold-accent: #38bdf8;
+            --gold-soft: rgba(56, 189, 248, 0.14);
+            --result-bg-from: #020617;
+            --result-bg-to: #172554;
+            --result-border: rgba(99, 102, 241, 0.35);
+            --btn-text-on-accent: #ffffff;
+        }
+
+        [data-theme="terracota-calido"] {
+            --bg-app: #140f0d;
+            --bg-surface: #1f1714;
+            --bg-surface-alt: #2d221d;
+            --border-color: #3d2e27;
+            --border-focus: #f97316;
+            --text-primary: #faf5f2;
+            --text-secondary: #d6c3b8;
+            --text-muted: #9c8478;
+            --accent-primary: #ea580c;
+            --accent-hover: #c2410c;
+            --accent-soft: rgba(234, 88, 12, 0.18);
+            --accent-text: #fb923c;
+            --gold-accent: #fcd34d;
+            --gold-soft: rgba(252, 211, 77, 0.15);
+            --result-bg-from: #18110e;
+            --result-bg-to: #2b1b14;
+            --result-border: rgba(249, 115, 22, 0.35);
+            --btn-text-on-accent: #ffffff;
+        }
+
+        [data-theme="claro-clasico"] {
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-focus: #0d9488;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent-primary: #0d9488;
+            --accent-hover: #0f766e;
+            --accent-soft: rgba(13, 148, 136, 0.12);
+            --accent-text: #0f766e;
+            --gold-accent: #d97706;
+            --gold-soft: rgba(217, 119, 6, 0.12);
+            --result-bg-from: #0f172a;
+            --result-bg-to: #1e293b;
+            --result-border: rgba(13, 148, 136, 0.3);
+            --btn-text-on-accent: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .theme-surface {
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .theme-input {
+            background-color: var(--bg-surface-alt);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+        .theme-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+        .theme-result-panel {
+            background: linear-gradient(135deg, var(--result-bg-from), var(--result-bg-to));
+            border: 1px solid var(--result-border);
+        }
+    </style>
+</head>
+<body data-theme="esmeralda-oscuro" class="font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Contenedor Principal -->
+    <main class="w-full max-w-4xl mx-auto px-4 py-5 sm:py-8 flex-grow">
+        
+        <!-- Barra Superior con Selector Rápido de Temas -->
+        <div class="flex justify-end mb-4">
+            <div class="theme-surface border rounded-2xl px-3 py-1.5 flex items-center gap-2 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" style="color: var(--gold-accent);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                </svg>
+                <label for="theme-selector" class="text-xs font-medium" style="color: var(--text-secondary);">Tema:</label>
+                <select 
+                    id="theme-selector" 
+                    aria-label="Seleccionar tema de color"
+                    class="text-xs font-semibold bg-transparent focus:outline-none cursor-pointer pr-1"
+                    style="color: var(--text-primary);"
+                >
+                    <option value="esmeralda-oscuro" class="bg-zinc-900 text-slate-100">Esmeralda Oscuro</option>
+                    <option value="indigo-nocturno" class="bg-slate-900 text-slate-100">Índigo Nocturno</option>
+                    <option value="terracota-calido" class="bg-stone-900 text-stone-100">Terracota Cálido</option>
+                    <option value="claro-clasico" class="bg-white text-slate-900">Claro Clásico</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Encabezado -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center justify-center p-3.5 rounded-2xl mb-3 shadow-lg" style="background-color: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--result-border);">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight" style="color: var(--text-primary);">Conversor de Unidades</h1>
+            <p class="text-sm sm:text-base mt-1" style="color: var(--text-secondary);">Selecciona una categoría, elige tus unidades y obtén resultados exactos al instante.</p>
+        </header>
+
+        <!-- Menú de Selección de Categorías (5 Categorías Exclusivas) -->
+        <section aria-label="Categorías de conversión" class="mb-6">
+            <div id="category-tabs" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <!-- Los botones de categoría se renderizan dinámicamente con JS -->
+            </div>
+        </section>
+
+        <!-- Tarjeta Principal de Conversión -->
+        <section class="theme-surface rounded-3xl shadow-xl border p-5 sm:p-8 mb-6">
+            
+            <!-- Título de categoría activa -->
+            <div class="flex items-center justify-between pb-4 mb-6 border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-2.5">
+                    <span id="active-category-icon" style="color: var(--accent-text);"></span>
+                    <h2 id="active-category-title" class="text-lg sm:text-xl font-semibold" style="color: var(--text-primary);">Longitud</h2>
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full" style="background-color: var(--gold-soft); color: var(--gold-accent);" id="unit-count-badge">8 unidades</span>
+            </div>
+
+            <!-- Formulario / Controles de Conversión -->
+            <div class="space-y-6">
+                
+                <!-- Valor de Entrada -->
+                <div>
+                    <label for="input-value" class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">
+                        Cantidad a convertir
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="number" 
+                            id="input-value" 
+                            value="1" 
+                            step="any"
+                            placeholder="Ingresa un valor numérico..."
+                            class="theme-input w-full text-xl sm:text-2xl font-semibold border rounded-2xl px-4 py-3.5 focus:outline-none"
+                        >
+                        <button 
+                            type="button" 
+                            id="clear-input-btn" 
+                            title="Limpiar valor"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-xl transition-opacity hover:opacity-80"
+                            style="color: var(--text-secondary);"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                    <!-- Mensaje de validación -->
+                    <p id="validation-message" class="hidden text-xs font-medium text-amber-400 mt-1.5 flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Por favor, ingresa un número válido.</span>
+                    </p>
+                </div>
+
+                <!-- Selectores de Unidad de Origen y Destino + Botón Intercambiar -->
+                <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 sm:gap-4 items-end">
+                    
+                    <!-- Unidad de Origen -->
+                    <div>
+                        <label for="from-unit" class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">
+                            Unidad de origen
+                        </label>
+                        <select 
+                            id="from-unit" 
+                            class="theme-input w-full text-base font-medium border rounded-2xl px-4 py-3.5 focus:outline-none cursor-pointer"
+                        ></select>
+                    </div>
+
+                    <!-- Botón Intercambiar -->
+                    <div class="flex justify-center md:pb-0.5">
+                        <button 
+                            type="button" 
+                            id="swap-units-btn"
+                            title="Intercambiar unidades"
+                            class="p-3.5 rounded-2xl active:scale-95 border transition-all flex items-center justify-center gap-2 w-full md:w-auto cursor-pointer hover:brightness-110"
+                            style="background-color: var(--gold-soft); color: var(--gold-accent); border-color: rgba(251, 191, 36, 0.3);"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform duration-200" id="swap-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                            </svg>
+                            <span class="md:hidden text-sm font-medium">Intercambiar unidades</span>
+                        </button>
+                    </div>
+
+                    <!-- Unidad de Destino -->
+                    <div>
+                        <label for="to-unit" class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">
+                            Unidad de destino
+                        </label>
+                        <select 
+                            id="to-unit" 
+                            class="theme-input w-full text-base font-medium border rounded-2xl px-4 py-3.5 focus:outline-none cursor-pointer"
+                        ></select>
+                    </div>
+
+                </div>
+
+                <!-- Botón Principal de Conversión -->
+                <div class="pt-1">
+                    <button 
+                        type="button" 
+                        id="convert-btn"
+                        class="w-full font-bold text-base py-3.5 px-6 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:brightness-110 active:scale-[0.99]"
+                        style="background-color: var(--accent-primary); color: var(--btn-text-on-accent);"
+                    >
+                        <span>Convertir y Guardar en Historial</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Panel de Resultado -->
+                <div class="theme-result-panel text-white rounded-2xl p-5 sm:p-6 shadow-inner relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1 overflow-hidden">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Resultado de la conversión</p>
+                            <div class="flex items-baseline gap-2.5 flex-wrap">
+                                <span id="result-value" class="text-2xl sm:text-4xl font-bold tracking-tight break-all" style="color: var(--gold-accent);">100</span>
+                                <span id="result-unit-symbol" class="text-base sm:text-lg font-semibold" style="color: var(--accent-text);">cm</span>
+                            </div>
+                            <p id="result-full-text" class="text-sm text-slate-300 pt-1">1 Metro = 100 Centímetros</p>
+                        </div>
+
+                        <!-- Botón Copiar Resultado -->
+                        <button 
+                            type="button" 
+                            id="copy-btn"
+                            class="self-start sm:self-center shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer hover:brightness-110"
+                            style="background-color: var(--gold-soft); color: var(--gold-accent); border: 1px solid rgba(251, 191, 36, 0.3);"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span id="copy-btn-text">Copiar</span>
+                        </button>
+                    </div>
+
+                    <!-- Fórmula / Factor de conversión -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-block w-2 h-2 rounded-full" style="background-color: var(--accent-primary);"></span>
+                            <span>Factor exacto: <strong id="conversion-factor" class="text-slate-200 font-mono">1 m = 100 cm</strong></span>
+                        </div>
+                        <span id="conversion-formula" class="font-mono text-slate-300">Fórmula: valor × 100</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Sección de Historial Reciente -->
+        <section class="theme-surface rounded-3xl shadow-lg border p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--accent-text);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 class="text-base font-semibold" style="color: var(--text-primary);">Historial de conversiones</h3>
+                </div>
+                <button 
+                    type="button" 
+                    id="clear-history-btn"
+                    class="text-xs font-semibold px-3 py-1.5 rounded-xl transition-opacity hover:opacity-80 hidden cursor-pointer"
+                    style="background-color: var(--gold-soft); color: var(--gold-accent);"
+                >
+                    Limpiar historial
+                </button>
+            </div>
+
+            <!-- Lista de historial -->
+            <div id="history-container">
+                <p id="empty-history-msg" class="text-sm text-center py-6 rounded-2xl border border-dashed" style="background-color: var(--bg-surface-alt); border-color: var(--border-color); color: var(--text-secondary);">
+                    Aún no has guardado conversiones. Presiona <strong style="color: var(--accent-text);">"Convertir y Guardar en Historial"</strong> para registrar tus cálculos.
+                </p>
+                <ul id="history-list" class="space-y-2.5 hidden"></ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="theme-surface text-center py-5 text-xs border-t" style="color: var(--text-muted);">
+        Conversor de Unidades de Precisión &bull; Factores basados en el Sistema Internacional (SI) y estándares internacionales exactos.
+    </footer>
+
+    <!-- Notificación Toast (Sin alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 text-sm font-medium px-4 py-3 rounded-2xl shadow-xl border flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50" style="background-color: var(--bg-surface); color: var(--text-primary); border-color: var(--result-border);">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--accent-text);" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        <span id="toast-message">Copiado al portapapeles</span>
+    </div>
+
+    <script>
+        /**
+         * BASE DE DATOS DE CATEGORÍAS Y FACTORES EXACTOS
+         * Cada categoría define una unidad base (factor = 1) y el valor equivalente
+         * de cada unidad en dicha unidad base para garantizar exactitud matemática.
+         */
+        const CONVERSION_DATA = {
+            longitud: {
+                nombre: "Longitud",
+                unidadBase: "m",
+                icono: `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h12M6 18h12M8 6v12m8-12v12M8 12h8" /></svg>`,
+                defaultFrom: "m",
+                defaultTo: "cm",
+                unidades: {
+                    m:  { nombre: "Metro",      simbolo: "m",  toBase: 1 },
+                    cm: { nombre: "Centímetro", simbolo: "cm", toBase: 0.01 },
+                    mm: { nombre: "Milímetro",  simbolo: "mm", toBase: 0.001 },
+                    km: { nombre: "Kilómetro",  simbolo: "km", toBase: 1000 },
+                    in: { nombre: "Pulgada",    simbolo: "in", toBase: 0.0254 },          // Exacto por definición internacional
+                    ft: { nombre: "Pie",        simbolo: "ft", toBase: 0.3048 },          // 12 * 0.0254 exacto
+                    yd: { nombre: "Yarda",      simbolo: "yd", toBase: 0.9144 },          // 36 * 0.0254 exacto
+                    mi: { nombre: "Milla",      simbolo: "mi", toBase: 1609.344 }         // 5280 * 0.3048 exacto
+                }
+            },
+            area: {
+                nombre: "Área",
+                unidadBase: "m2",
+                icono: `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z" /></svg>`,
+                defaultFrom: "m2",
+                defaultTo: "ft2",
+                unidades: {
+                    m2:  { nombre: "Metro cuadrado",      simbolo: "m²",  toBase: 1 },
+                    cm2: { nombre: "Centímetro cuadrado", simbolo: "cm²", toBase: 0.0001 },       // (0.01)^2
+                    mm2: { nombre: "Milímetro cuadrado",  simbolo: "mm²", toBase: 0.000001 },     // (0.001)^2
+                    km2: { nombre: "Kilómetro cuadrado",  simbolo: "km²", toBase: 1000000 },      // (1000)^2
+                    in2: { nombre: "Pulgada cuadrada",    simbolo: "in²", toBase: 0.00064516 },   // (0.0254)^2 exacto
+                    ft2: { nombre: "Pie cuadrado",        simbolo: "ft²", toBase: 0.09290304 }    // (0.3048)^2 exacto
+                }
+            },
+            volumen: {
+                nombre: "Volumen",
+                unidadBase: "m3",
+                icono: `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>`,
+                defaultFrom: "m3",
+                defaultTo: "cm3",
+                unidades: {
+                    m3:  { nombre: "Metro cúbico",      simbolo: "m³",  toBase: 1 },
+                    cm3: { nombre: "Centímetro cúbico", simbolo: "cm³", toBase: 0.000001 },         // (0.01)^3
+                    mm3: { nombre: "Milímetro cúbico",  simbolo: "mm³", toBase: 1e-9 },             // (0.001)^3
+                    ft3: { nombre: "Pie cúbico",        simbolo: "ft³", toBase: 0.028316846592 },   // (0.3048)^3 exacto
+                    in3: { nombre: "Pulgada cúbica",    simbolo: "in³", toBase: 0.000016387064 }    // (0.0254)^3 exacto
+                }
+            },
+            masa: {
+                nombre: "Masa",
+                unidadBase: "kg",
+                icono: `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>`,
+                defaultFrom: "kg",
+                defaultTo: "lb",
+                unidades: {
+                    t:  { nombre: "Tonelada",  simbolo: "t",  toBase: 1000 },
+                    kg: { nombre: "Kilogramo", simbolo: "kg", toBase: 1 },
+                    g:  { nombre: "Gramo",     simbolo: "g",  toBase: 0.001 },
+                    lb: { nombre: "Libra",     simbolo: "lb", toBase: 0.45359237 } // Libra avoirdupois internacional exacta
+                }
+            },
+            velocidad: {
+                nombre: "Velocidad",
+                unidadBase: "ms",
+                icono: `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+                defaultFrom: "kmh",
+                defaultTo: "ms",
+                unidades: {
+                    kmh: { nombre: "Kilómetro por hora",    simbolo: "Km/h", toBase: 1000 / 3600 },     // 1 / 3.6 m/s
+                    kms: { nombre: "Kilómetro por segundo", simbolo: "Km/s", toBase: 1000 },            // 1000 m/s
+                    mh:  { nombre: "Metro por hora",        simbolo: "m/h",  toBase: 1 / 3600 },        // 1 / 3600 m/s
+                    ms:  { nombre: "Metro por segundo",     simbolo: "m/s",  toBase: 1 },               // Unidad base
+                    mlh: { nombre: "Milla por hora",        simbolo: "ml/h", toBase: 1609.344 / 3600 }  // 0.44704 m/s exacto
+                }
+            }
+        };
+
+        // Estado de la aplicación
+        let state = {
+            activeCategory: "longitud",
+            history: []
+        };
+
+        // Referencias a elementos del DOM
+        const categoryTabsContainer = document.getElementById("category-tabs");
+        const activeCategoryIcon = document.getElementById("active-category-icon");
+        const activeCategoryTitle = document.getElementById("active-category-title");
+        const unitCountBadge = document.getElementById("unit-count-badge");
+        const inputValueEl = document.getElementById("input-value");
+        const clearInputBtn = document.getElementById("clear-input-btn");
+        const validationMsg = document.getElementById("validation-message");
+        const fromUnitSelect = document.getElementById("from-unit");
+        const toUnitSelect = document.getElementById("to-unit");
+        const swapUnitsBtn = document.getElementById("swap-units-btn");
+        const swapIcon = document.getElementById("swap-icon");
+        const convertBtn = document.getElementById("convert-btn");
+        const resultValueEl = document.getElementById("result-value");
+        const resultUnitSymbolEl = document.getElementById("result-unit-symbol");
+        const resultFullTextEl = document.getElementById("result-full-text");
+        const conversionFactorEl = document.getElementById("conversion-factor");
+        const conversionFormulaEl = document.getElementById("conversion-formula");
+        const copyBtn = document.getElementById("copy-btn");
+        const historyList = document.getElementById("history-list");
+        const emptyHistoryMsg = document.getElementById("empty-history-msg");
+        const clearHistoryBtn = document.getElementById("clear-history-btn");
+        const toastEl = document.getElementById("toast-notification");
+        const toastMsgEl = document.getElementById("toast-message");
+        const themeSelector = document.getElementById("theme-selector");
+
+        /**
+         * Formatea números con precisión inteligente:
+         * - Elimina ceros innecesarios al final de los decimales.
+         * - Usa notación científica únicamente para valores extremadamente grandes (>= 1e12)
+         *   o extremadamente pequeños (< 1e-7 y distintos de 0).
+         */
+        function formatSmartNumber(num) {
+            if (!Number.isFinite(num)) return "0";
+            if (num === 0) return "0";
+
+            const absNum = Math.abs(num);
+
+            if (absNum >= 1e12 || (absNum > 0 && absNum < 1e-7)) {
+                return num.toExponential(6).replace(/\.?0+e/, "e");
+            }
+
+            // Redondear a 10 cifras significativas para evitar artefactos de punto flotante (ej. 0.30000000000000004)
+            const cleanNum = Number(num.toPrecision(10));
+
+            // Formatear con separadores de miles y hasta 8 decimales limpios
+            return cleanNum.toLocaleString("es-ES", {
+                maximumFractionDigits: 8,
+                useGrouping: true
+            });
+        }
+
+        /**
+         * Renderiza las 5 pestañas de categorías en el menú superior.
+         */
+        function renderCategoryTabs() {
+            categoryTabsContainer.innerHTML = "";
+
+            Object.entries(CONVERSION_DATA).forEach(([key, category]) => {
+                const isActive = key === state.activeCategory;
+                const button = document.createElement("button");
+                button.type = "button";
+                button.setAttribute("aria-pressed", isActive);
+                
+                button.className = "flex items-center justify-center gap-2 py-3 px-3.5 rounded-2xl text-sm border transition-all cursor-pointer";
+
+                if (isActive) {
+                    button.style.backgroundColor = "var(--accent-primary)";
+                    button.style.color = "var(--btn-text-on-accent)";
+                    button.style.borderColor = "var(--accent-primary)";
+                    button.style.fontWeight = "700";
+                    button.style.boxShadow = "0 6px 20px -4px var(--accent-soft)";
+                } else {
+                    button.style.backgroundColor = "var(--bg-surface)";
+                    button.style.color = "var(--text-secondary)";
+                    button.style.borderColor = "var(--border-color)";
+                    button.style.fontWeight = "500";
+                }
+
+                button.innerHTML = `
+                    <span style="color: ${isActive ? 'var(--btn-text-on-accent)' : 'var(--accent-text)'};">${category.icono}</span>
+                    <span>${category.nombre}</span>
+                `;
+
+                button.addEventListener("click", () => {
+                    if (state.activeCategory !== key) {
+                        state.activeCategory = key;
+                        loadCategory(key);
+                    }
+                });
+
+                categoryTabsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Carga los datos y opciones desplegables de la categoría seleccionada.
+         */
+        function loadCategory(categoryKey) {
+            const category = CONVERSION_DATA[categoryKey];
+            renderCategoryTabs();
+
+            activeCategoryIcon.innerHTML = category.icono;
+            activeCategoryTitle.textContent = category.nombre;
+
+            const unitEntries = Object.entries(category.unidades);
+            unitCountBadge.textContent = `${unitEntries.length} unidades`;
+
+            // Poblar menús desplegables de origen y destino
+            fromUnitSelect.innerHTML = "";
+            toUnitSelect.innerHTML = "";
+
+            unitEntries.forEach(([unitKey, unitData]) => {
+                const optionLabel = `${unitData.nombre} (${unitData.simbolo})`;
+
+                const optFrom = document.createElement("option");
+                optFrom.value = unitKey;
+                optFrom.textContent = optionLabel;
+                fromUnitSelect.appendChild(optFrom);
+
+                const optTo = document.createElement("option");
+                optTo.value = unitKey;
+                optTo.textContent = optionLabel;
+                toUnitSelect.appendChild(optTo);
+            });
+
+            fromUnitSelect.value = category.defaultFrom;
+            toUnitSelect.value = category.defaultTo;
+
+            calculateConversion(false);
+        }
+
+        /**
+         * Realiza el cálculo de conversión utilizando la unidad base de la categoría.
+         * @param {boolean} saveToHistory - Si es true, guarda el resultado en el historial.
+         */
+        function calculateConversion(saveToHistory = false) {
+            const rawValue = inputValueEl.value.trim();
+            const category = CONVERSION_DATA[state.activeCategory];
+            const fromKey = fromUnitSelect.value;
+            const toKey = toUnitSelect.value;
+
+            const fromUnit = category.unidades[fromKey];
+            const toUnit = category.unidades[toKey];
+
+            // Factor directo entre unidad de origen y unidad de destino
+            const directFactor = fromUnit.toBase / toUnit.toBase;
+
+            // Actualizar textos de factor y fórmula siempre
+            const formattedFactor = formatSmartNumber(directFactor);
+            conversionFactorEl.textContent = `1 ${fromUnit.simbolo} = ${formattedFactor} ${toUnit.simbolo}`;
+            conversionFormulaEl.textContent = `Fórmula: valor × ${formattedFactor}`;
+
+            // Validar entrada numérica
+            if (rawValue === "" || isNaN(Number(rawValue))) {
+                validationMsg.classList.remove("hidden");
+                resultValueEl.textContent = "—";
+                resultUnitSymbolEl.textContent = toUnit.simbolo;
+                resultFullTextEl.textContent = "Ingresa un número válido para ver el resultado";
+                return null;
+            }
+
+            validationMsg.classList.add("hidden");
+            const numericValue = parseFloat(rawValue);
+
+            // Cálculo: Valor -> Unidad Base -> Unidad Destino
+            const valueInBase = numericValue * fromUnit.toBase;
+            const convertedValue = valueInBase / toUnit.toBase;
+
+            const formattedInput = formatSmartNumber(numericValue);
+            const formattedOutput = formatSmartNumber(convertedValue);
+
+            resultValueEl.textContent = formattedOutput;
+            resultUnitSymbolEl.textContent = toUnit.simbolo;
+            resultFullTextEl.textContent = `${formattedInput} ${fromUnit.nombre} (${fromUnit.simbolo}) = ${formattedOutput} ${toUnit.nombre} (${toUnit.simbolo})`;
+
+            if (saveToHistory) {
+                addHistoryItem({
+                    categoria: category.nombre,
+                    entrada: `${formattedInput} ${fromUnit.simbolo}`,
+                    salida: `${formattedOutput} ${toUnit.simbolo}`,
+                    detalle: `${fromUnit.nombre} a ${toUnit.nombre}`,
+                    timestamp: new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
+                });
+                showToast("Conversión guardada en el historial");
+            }
+
+            return formattedOutput;
+        }
+
+        /**
+         * Añade un elemento al historial reciente (máximo 10 elementos).
+         */
+        function addHistoryItem(item) {
+            state.history.unshift(item);
+            if (state.history.length > 10) {
+                state.history.pop();
+            }
+            renderHistory();
+        }
+
+        /**
+         * Renderiza la lista de conversiones recientes.
+         */
+        function renderHistory() {
+            if (state.history.length === 0) {
+                emptyHistoryMsg.classList.remove("hidden");
+                historyList.classList.add("hidden");
+                clearHistoryBtn.classList.add("hidden");
+                return;
+            }
+
+            emptyHistoryMsg.classList.add("hidden");
+            historyList.classList.remove("hidden");
+            clearHistoryBtn.classList.remove("hidden");
+
+            historyList.innerHTML = "";
+            state.history.forEach((entry) => {
+                const li = document.createElement("li");
+                li.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl border transition-colors";
+                li.style.backgroundColor = "var(--bg-surface-alt)";
+                li.style.borderColor = "var(--border-color)";
+                li.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg shrink-0" style="background-color: var(--accent-soft); color: var(--accent-text);">
+                            ${entry.categoria}
+                        </span>
+                        <div>
+                            <p class="text-sm font-semibold" style="color: var(--text-primary);">
+                                ${entry.entrada} <span class="mx-1" style="color: var(--text-muted);">→</span> <span style="color: var(--gold-accent);">${entry.salida}</span>
+                            </p>
+                            <p class="text-xs" style="color: var(--text-secondary);">${entry.detalle}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs self-end sm:self-center" style="color: var(--text-muted);">${entry.timestamp}</span>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+
+        /**
+         * Muestra una notificación flotante temporal.
+         */
+        let toastTimeout;
+        function showToast(message) {
+            toastMsgEl.textContent = message;
+            toastEl.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.add("translate-y-20", "opacity-0");
+            }, 2500);
+        }
+
+        // --- EVENTOS DE INTERACCIÓN ---
+
+        // Actualización instantánea al escribir o cambiar selectores
+        inputValueEl.addEventListener("input", () => calculateConversion(false));
+        fromUnitSelect.addEventListener("change", () => calculateConversion(false));
+        toUnitSelect.addEventListener("change", () => calculateConversion(false));
+
+        // Permitir presionar Enter en el campo numérico para guardar en historial
+        inputValueEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                calculateConversion(true);
+            }
+        });
+
+        // Botón principal de convertir y guardar
+        convertBtn.addEventListener("click", () => {
+            calculateConversion(true);
+        });
+
+        // Intercambiar unidad de origen y unidad de destino
+        let rotationDeg = 0;
+        swapUnitsBtn.addEventListener("click", () => {
+            const temp = fromUnitSelect.value;
+            fromUnitSelect.value = toUnitSelect.value;
+            toUnitSelect.value = temp;
+
+            rotationDeg += 180;
+            swapIcon.style.transform = `rotate(${rotationDeg}deg)`;
+
+            calculateConversion(false);
+        });
+
+        // Limpiar campo de entrada
+        clearInputBtn.addEventListener("click", () => {
+            inputValueEl.value = "";
+            inputValueEl.focus();
+            calculateConversion(false);
+        });
+
+        // Copiar resultado al portapapeles usando execCommand (compatible con iframes)
+        copyBtn.addEventListener("click", () => {
+            const resultText = `${resultValueEl.textContent} ${resultUnitSymbolEl.textContent}`;
+            if (resultValueEl.textContent === "—") return;
+
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = resultText;
+            tempTextarea.style.position = "fixed";
+            tempTextarea.style.opacity = "0";
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+
+            try {
+                document.execCommand("copy");
+                showToast(`Resultado copiado: ${resultText}`);
+            } catch (err) {
+                showToast("No se pudo copiar el resultado");
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+        });
+
+        // Limpiar historial
+        clearHistoryBtn.addEventListener("click", () => {
+            state.history = [];
+            renderHistory();
+            showToast("Historial limpiado");
+        });
+
+        // Cambiar tema de color al instante
+        themeSelector.addEventListener("change", (e) => {
+            const selectedTheme = e.target.value;
+            document.body.setAttribute("data-theme", selectedTheme);
+            const themeName = e.target.options[e.target.selectedIndex].text;
+            showToast(`Tema aplicado: ${themeName}`);
+        });
+
+        // Inicializar aplicación al cargar
+        window.addEventListener("DOMContentLoaded", () => {
+            loadCategory("longitud");
+        });
+    </script>
+</body>
+</html>
